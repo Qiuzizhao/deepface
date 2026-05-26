@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI FaceSwap - 轻量级本地换脸</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- 引入 ONNX Runtime Web -->
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+    <!-- 引入 MediaPipe Face Mesh -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils"></script>
+</head>
+<body class="bg-navy text-white font-inter">
+    <header class="border-b border-cyan/30 py-4 px-8 flex justify-between items-center bg-navy-dark shadow-lg">
+        <div class="flex items-center space-x-2">
+            <div class="w-8 h-8 bg-cyan rounded-sm rotate-45 flex items-center justify-center">
+                <span class="text-navy font-bold -rotate-45">AI</span>
+            </div>
+            <h1 class="text-xl font-orbitron tracking-widest text-cyan">FACE<span class="text-white">SWAP</span></h1>
+        </div>
+        <div id="model-status" class="flex items-center space-x-2 text-sm">
+            <span class="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]"></span>
+            <span class="text-gray-400">模型未加载</span>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- 左侧控制区 -->
+        <section class="lg:col-span-4 space-y-6">
+            <div class="card bg-navy-light p-6 border border-cyan/10 rounded-xl shadow-inner">
+                <h2 class="text-lg font-orbitron mb-4 flex items-center">
+                    <span class="mr-2 text-cyan">01</span> 上传源人脸
+                </h2>
+                <div class="upload-box border-2 border-dashed border-cyan/20 rounded-lg p-4 text-center hover:border-cyan/50 transition-colors cursor-pointer" id="source-upload">
+                    <div id="source-preview" class="w-full h-40 bg-navy flex items-center justify-center rounded overflow-hidden">
+                        <p class="text-gray-500 text-sm">点击或拖拽上传源人脸图</p>
+                    </div>
+                    <input type="file" id="source-file" hidden accept="image/*">
+                </div>
+            </div>
+
+            <div class="card bg-navy-light p-6 border border-cyan/10 rounded-xl shadow-inner">
+                <h2 class="text-lg font-orbitron mb-4 flex items-center">
+                    <span class="mr-2 text-cyan">02</span> 上传目标图
+                </h2>
+                <div class="upload-box border-2 border-dashed border-cyan/20 rounded-lg p-4 text-center hover:border-cyan/50 transition-colors cursor-pointer" id="target-upload">
+                    <div id="target-preview" class="w-full h-40 bg-navy flex items-center justify-center rounded overflow-hidden">
+                        <p class="text-gray-500 text-sm">点击或拖拽上传背景图</p>
+                    </div>
+                    <input type="file" id="target-file" hidden accept="image/*">
+                </div>
+            </div>
+
+            <button id="start-btn" class="w-full py-4 bg-cyan text-navy font-bold rounded-lg shadow-[0_0_15px_rgba(100,255,218,0.3)] hover:shadow-[0_0_25px_rgba(100,255,218,0.5)] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                立即执行换脸
+            </button>
+        </section>
+
+        <!-- 右侧预览区 -->
+        <section class="lg:col-span-8 bg-navy-dark border border-cyan/10 rounded-xl overflow-hidden relative min-h-[500px] flex items-center justify-center">
+            <div id="result-container" class="relative w-full h-full flex items-center justify-center p-4">
+                <canvas id="main-canvas" class="max-w-full max-h-full shadow-2xl rounded"></canvas>
+                <div id="loading-overlay" class="absolute inset-0 bg-navy/80 flex flex-col items-center justify-center hidden">
+                    <div class="loader w-12 h-12 border-4 border-cyan/20 border-t-cyan rounded-full animate-spin"></div>
+                    <p class="mt-4 text-cyan font-orbitron tracking-widest animate-pulse">PROCESSING...</p>
+                </div>
+                <div id="placeholder-text" class="text-gray-600 font-orbitron text-xl opacity-20 select-none">
+                    PREVIEW AREA
+                </div>
+            </div>
+            
+            <div class="absolute bottom-4 right-4 space-x-2">
+                <button id="download-btn" class="p-3 bg-navy-light border border-cyan/30 rounded-full hover:bg-cyan/10 transition-colors hidden" title="下载结果">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-cyan"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mt-auto py-6 px-8 text-center text-gray-500 text-xs border-t border-cyan/10">
+        <p>&copy; 2026 AI FaceSwap. Powered by ONNX Runtime Web & MediaPipe. 100% 本地运行，隐私保护。</p>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

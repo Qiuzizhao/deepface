@@ -1,0 +1,4 @@
+.trae/
+node_modules/
+.env
+*.log
